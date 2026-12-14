@@ -28,15 +28,16 @@ npm run android        # development build (expo run:android) no emulador/aparel
 npm start              # só o servidor Metro (depois do primeiro build)
 ```
 
-A API precisa estar no ar (`../Back-End/IEP.Api`, `dotnet run`). URL configurada em `.env`:
+URL da API em `.env` (embutida no app no momento do build):
 
-| Onde roda o app | EXPO_PUBLIC_API_URL |
+| Ambiente | EXPO_PUBLIC_API_URL |
 |---|---|
-| Emulador Android | `http://10.0.2.2:5163` (padrão do `.env`) |
-| Aparelho físico | `http://<IP-do-computador>:5163` em `.env.local` (não versionado) |
+| Produção (padrão do `.env`) | `https://ilustracoes-api.tryasp.net` |
+| API local no emulador Android | `http://10.0.2.2:5163` em `.env.local` (não versionado) |
+| API local em aparelho físico | `http://<IP-do-computador>:5163` em `.env.local` |
 
-> Para o aparelho físico alcançar a API, ela precisa escutar na rede
-> (ex.: `dotnet run --urls http://0.0.0.0:5163`) e o firewall precisa liberar a porta.
+> Com a API local (`../Back-End/IEP.Api`, `dotnet run`): no aparelho físico ela precisa escutar na rede
+> (ex.: `dotnet run --urls http://0.0.0.0:5163`) e o APK precisa ser gerado com `--permitir-http`.
 > `EXPO_PUBLIC_*` vai embutido no app: **nunca** coloque segredos ali.
 
 Usuários de teste (criados pelo `Back-End/database/03-Modelo-Fisico.sql`): `editor@iep.com.br` (Editor) e

@@ -7,7 +7,7 @@ export const PRODUTO_NOME = "Ilustrações, Experiências & Pensamentos";
  * URL base da API, sem barra final. Vem de EXPO_PUBLIC_API_URL (.env / .env.local),
  * que é embutida no binário: nunca use variáveis EXPO_PUBLIC_* para segredos.
  */
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:5163").replace(/\/+$/, "");
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "https://ilustracoes-api.tryasp.net").replace(/\/+$/, "");
 
 export const LOCALE = "pt-BR";
 export const FUSO = "America/Sao_Paulo";

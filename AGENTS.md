@@ -1,41 +1,52 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md — IEP Mobile
 
-## Expo has changed — do not trust your training data
+App Android (iOS possível) em React Native + Expo (SDK 58) + Expo Router + TypeScript strict.
+Consome a API do IEP (`../Back-End`, JWT Bearer). Esta é a **fundação + acesso** (login, senha,
+sessão, perfil, permissões); os módulos de negócio entram em `src/features/<modulo>/` no mesmo padrão.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Expo muda a cada SDK — não confie na memória
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+1. Leia a major de `expo` no `package.json` (hoje 58).
+2. Consulte a doc versionada: `https://docs.expo.dev/versions/v58.0.0/` e `https://docs.expo.dev/llms.txt`
+   (acrescente `.md` à URL de qualquer página para a versão em Markdown).
 
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Comandos
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npx expo install <pacote>   # SEMPRE (versões compatíveis com o SDK); dev: npx expo install <pacote> -- --save-dev
+npm run lint                # expo lint
+npm run typecheck           # tsc --noEmit
+npm test                    # jest
+npm run doctor              # expo-doctor
 ```
 
-Run lint and typecheck before declaring any task done.
+**Rode `npm run lint`, `npm run typecheck` e `npm test` antes de concluir qualquer tarefa.**
 
-## Navigation & Routing
+## Regras
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Rotas **só** em `src/app/` (cada arquivo é uma tela; `_layout.tsx` define navegadores). Código que não é rota fica fora.
+- Camadas: `app → features, shared, core, models`; `features → core, shared, models`; `shared → core`;
+  `core → models`. `core` nunca importa `features`/`shared` (o 401 chega ao AuthProvider pelo callback
+  `definirAoExpirarSessao`).
+- Nenhuma tela chama `fetch`: tudo passa por `api()` em `src/core/api/client.ts`, via services
+  (`authService`, `perfilService`, `<modulo>Service`) e hooks React Query.
+- Contratos da API em `src/models/` (espelho do back-end). Sem `any`.
+- Cores **só** dos tokens do tema (`useTheme()`); nada de cor fixa em componente.
+- Permissões (`usePermissoes`) só escondem/desabilitam ações: a autorização real é da API (403).
+- Token só no SecureStore + memória; nunca em AsyncStorage, logs ou URL. Nada de segredo em `EXPO_PUBLIC_*`.
+- `android/` e `ios/` são **gerados** (`expo prebuild`): configure por `app.json` e `plugins/`.
+- Lib com código nativo nova → novo development build (`npm run android`).
 
-## Building with EAS
+## Contrato da API usado (ajuste aqui se a API mudar)
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+| Ação | Endpoint |
+|---|---|
+| Login | `POST /api/auth/login` → `{ token, expiresIn (s), uuid, nome, perfil, trocarSenha? }` |
+| Esqueci a senha | `POST /api/auth/recuperar-senha` `{ email }` → 204 (senha temporária por e-mail) |
+| Meu perfil | `GET /api/usuarios/perfil` |
+| Alterar nome/e-mail | `PUT /api/usuarios` `{ nome, email }` |
+| Alterar senha | `PUT /api/usuarios/senha` `{ senhaAtual, novaSenha }` |
 
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+Erros: `{ status, message, errors: [{ field, message }], traceId }`. Em 400/422 a mensagem útil está em
+`errors[0]` (o `message` é genérico) — tratado em `core/utils/errors.ts`.
+Perfis pelo nome: `Administrador`, `Editor`, `Visitante`. Senha: mínimo de 8 caracteres.

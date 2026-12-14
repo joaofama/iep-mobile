@@ -1,0 +1,104 @@
+# IEP Mobile
+
+App do **IEP — Ilustrações, Experiências & Pensamentos** para Android (iOS possível), em
+React Native + **Expo SDK 58** + Expo Router + TypeScript. Usa a mesma API do site (`../Back-End`).
+
+Esta versão entrega a **fundação do app e o acesso**: login por e-mail e senha, "esqueci minha senha",
+troca obrigatória de senha provisória, sessão no armazenamento seguro, saída automática quando o token
+expira, **Meu perfil** (dados, senha, sair) e permissões por perfil. A área logada tem as abas
+**Início** e **Mais** prontas para receber os módulos (acervo, tópicos, exportar…).
+
+## Perfis
+
+| Perfil | No app |
+|---|---|
+| Visitante | consulta |
+| Editor | consulta e inclui registros (altera/exclui só os seus) |
+| Administrador | tudo, inclusive **Mais › Segurança** (rota protegida por perfil) |
+
+A interface só reflete a permissão; quem autoriza de fato é a API (403).
+
+## Rodar em desenvolvimento
+
+Pré-requisitos: Node 20+, Android SDK, JDK 17 e um emulador ou aparelho com depuração USB.
+
+```bash
+npm install
+npm run android        # development build (expo run:android) no emulador/aparelho
+npm start              # só o servidor Metro (depois do primeiro build)
+```
+
+A API precisa estar no ar (`../Back-End/IEP.Api`, `dotnet run`). URL configurada em `.env`:
+
+| Onde roda o app | EXPO_PUBLIC_API_URL |
+|---|---|
+| Emulador Android | `http://10.0.2.2:5163` (padrão do `.env`) |
+| Aparelho físico | `http://<IP-do-computador>:5163` em `.env.local` (não versionado) |
+
+> Para o aparelho físico alcançar a API, ela precisa escutar na rede
+> (ex.: `dotnet run --urls http://0.0.0.0:5163`) e o firewall precisa liberar a porta.
+> `EXPO_PUBLIC_*` vai embutido no app: **nunca** coloque segredos ali.
+
+Usuários de teste (criados pelo `Back-End/database/03-Modelo-Fisico.sql`): `editor@iep.com.br` (Editor) e
+`visitante@iep.com.br` (Visitante), além do administrador.
+
+## Qualidade
+
+```bash
+npm run lint           # ESLint (eslint-config-expo)
+npm run typecheck      # tsc --noEmit
+npm test               # Jest (cliente HTTP, sessão, utilitários, permissões)
+npm run doctor         # expo-doctor
+```
+
+## Gerar o APK
+
+```bash
+npm run build:apk                       # prebuild limpo + gradlew assembleRelease
+npm run build:apk -- --sem-prebuild     # reaproveita android/ já gerado
+npm run build:apk -- --permitir-http    # aceita API em http (SÓ para testes locais)
+```
+
+O APK sai em `release/IEP-<versão>.apk` (arm64-v8a e armeabi-v7a). O script localiza o JDK 17
+(`JAVA_HOME` ou pasta de ferramentas portáteis, ex.: `~/.sgc-tools/jdk-17*`) e o Android SDK
+(`ANDROID_HOME`/`%LOCALAPPDATA%\Android\Sdk`), e grava `android/local.properties`.
+
+### Assinatura
+
+A chave de release fica **fora do repositório**: `../Credenciais/keystore.properties` (pasta irmã)
+ou o caminho em `IEP_KEYSTORE_PROPERTIES`:
+
+```properties
+storeFile=iep-release.keystore
+storePassword=...
+keyAlias=iep
+keyPassword=...
+```
+
+Para criar a chave (uma vez; guarde-a com cuidado — sem ela não dá para atualizar o app instalado):
+
+```bash
+keytool -genkeypair -v -keystore ../Credenciais/iep-release.keystore -alias iep -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Sem o arquivo, o APK é assinado com a chave de **debug** (só para teste). O plugin
+`plugins/withReleaseSigning.js` aplica a assinatura no prebuild.
+
+### Nova versão
+
+Incremente `expo.version` e `expo.android.versionCode` no `app.json` e rode `npm run build:apk`.
+
+## Estrutura
+
+```
+src/app/        rotas (Expo Router): login, esqueci-senha, trocar-senha, (app)/(tabs), (app)/perfil, (app)/seguranca
+src/core/       cliente HTTP, sessão (SecureStore), configuração, React Query, tema, utilitários
+src/features/   auth (AuthProvider, authService) e perfil (perfilService, hooks, permissões, FormSenha)
+src/models/     contratos da API
+src/shared/     componentes (Txt, Button, TextField, Card, Screen, States, InfiniteList…), hooks, feedback
+plugins/        config plugins (assinatura de release, http opcional)
+scripts/        build-apk.mjs
+```
+
+`android/` e `ios/` são gerados pelo `expo prebuild` e não são versionados. Regras para agentes de IA
+e o contrato da API usado estão em `AGENTS.md`.

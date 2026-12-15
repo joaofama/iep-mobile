@@ -58,9 +58,11 @@ npm run doctor         # expo-doctor
 npm run build:apk                       # prebuild limpo + gradlew assembleRelease
 npm run build:apk -- --sem-prebuild     # reaproveita android/ já gerado
 npm run build:apk -- --permitir-http    # aceita API em http (SÓ para testes locais)
+npm run build:apk -- --com-32-bits      # inclui armeabi-v7a (celulares antigos; APK bem maior)
 ```
 
-O APK sai em `release/IEP-<versão>.apk` (arm64-v8a e armeabi-v7a). O script localiza o JDK 17
+O APK sai em `release/IEP-<versão>.apk`, só para **64 bits** (arm64-v8a), que cobre praticamente
+todos os celulares Android desde 2019 (~30 MB; com 32 bits, ~48 MB). O script localiza o JDK 17
 (`JAVA_HOME` ou pasta de ferramentas portáteis, ex.: `~/.sgc-tools/jdk-17*`) e o Android SDK
 (`ANDROID_HOME`/`%LOCALAPPDATA%\Android\Sdk`), e grava `android/local.properties`.
 

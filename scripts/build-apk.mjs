@@ -4,6 +4,9 @@
  *   npm run build:apk                         prebuild limpo + assembleRelease
  *   npm run build:apk -- --sem-prebuild       reaproveita a pasta android/ já gerada
  *   npm run build:apk -- --permitir-http      aceita API em http (só para testes locais)
+ *   npm run build:apk -- --com-32-bits        inclui armeabi-v7a (celulares antigos; APK ~60% maior)
+ *
+ * Padrão: só arm64-v8a (64 bits), que cobre praticamente todos os celulares Android desde 2019.
  *
  * Requisitos: JDK 17 (JAVA_HOME ou pasta de ferramentas portáteis) e Android SDK
  * (ANDROID_HOME / ANDROID_SDK_ROOT / %LOCALAPPDATA%\Android\Sdk).
@@ -98,7 +101,9 @@ const cmake = windows ? localizarCmake(sdk) : null;
 if (cmake) linhas.push(`cmake.dir=${barra(cmake)}`);
 writeFileSync(join(android, 'local.properties'), `${linhas.join('\n')}\n`);
 
-rodar(join(android, windows ? 'gradlew.bat' : 'gradlew'), ['assembleRelease', '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a'], { cwd: android, env });
+const arquiteturas = args.has('--com-32-bits') ? 'arm64-v8a,armeabi-v7a' : 'arm64-v8a';
+console.log(`Arquiteturas .... ${arquiteturas}`);
+rodar(join(android, windows ? 'gradlew.bat' : 'gradlew'), ['assembleRelease', `-PreactNativeArchitectures=${arquiteturas}`], { cwd: android, env });
 
 const gerado = join(android, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 if (!existsSync(gerado)) falhar(`APK não encontrado em ${gerado}`);

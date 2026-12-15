@@ -28,8 +28,10 @@ export default function MaisScreen() {
   };
 
   const itens: Item[] = [
+    { icone: "pricetags-outline", titulo: "Tópicos", destino: "/topicos" },
+    { icone: "document-text-outline", titulo: "Exportar para PDF", destino: "/exportar" },
     { icone: "person-circle-outline", titulo: "Meu perfil", destino: "/perfil" },
-    ...(canAdmin ? [{ icone: "shield-checkmark-outline", titulo: "Segurança", destino: "/seguranca" } satisfies Item] : []),
+    ...(canAdmin ? [{ icone: "shield-checkmark-outline", titulo: "Segurança · Usuários", destino: "/seguranca" } satisfies Item] : []),
     { icone: "log-out-outline", titulo: "Sair", acao: () => void pedirSaida(), perigo: true },
   ];
 
@@ -60,6 +62,7 @@ export default function MaisScreen() {
         ))}
       </Card>
 
+      <Txt variante="legenda" centro>“Não simplesmente fale da verdade — ilustre-a.”</Txt>
       <Txt variante="legenda" centro>Versão {Constants.expoConfig?.version ?? "—"}</Txt>
     </Screen>
   );

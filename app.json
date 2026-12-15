@@ -54,9 +54,18 @@
           }
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O IEP usa suas fotos apenas para a foto do seu perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "./plugins/withReleaseSigning",
       "./plugins/withCleartextTraffic",
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

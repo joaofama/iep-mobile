@@ -16,7 +16,8 @@ export function definirAoExpirarSessao(fn: (() => void) | null) {
 export async function api<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = sessionStore.token();
   const headers: Record<string, string> = { Accept: "application/json", ...(options.headers as Record<string, string>) };
-  if (options.body !== undefined && options.body !== null) headers["Content-Type"] ??= "application/json";
+  // JSON por padrão; FormData (upload) deixa o fetch definir o multipart com o boundary
+  if (options.body !== undefined && options.body !== null && !(options.body instanceof FormData)) headers["Content-Type"] ??= "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   // timeout próprio, respeitando também um signal externo (ex.: React Query cancelando)

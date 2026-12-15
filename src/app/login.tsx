@@ -84,6 +84,7 @@ export default function LoginScreen() {
           <Button titulo="Entrar" icone="log-in-outline" carregando={formState.isSubmitting} onPress={() => void enviar()} bloco testID="login-entrar" />
 
           <Button titulo="Esqueci minha senha" variante="fantasma" onPress={() => router.push("/esqueci-senha")} testID="login-esqueci" />
+          <Button titulo="Criar conta" variante="contorno" icone="person-add-outline" onPress={() => router.push("/registrar")} testID="login-registrar" />
         </Card>
       </ScrollView>
     </KeyboardAvoidingView>

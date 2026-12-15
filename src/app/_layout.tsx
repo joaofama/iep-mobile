@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { queryClient } from "@/core/query/queryClient";
 import { ThemeProvider, useTheme } from "@/core/theme/ThemeProvider";
 import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
+import { SnackbarProvider } from "@/shared/Snackbar";
 
 // mantém a splash até a sessão gravada ser lida (evita "piscar" o login)
 void SplashScreen.preventAutoHideAsync();
@@ -19,7 +20,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <Navegacao />
+            <SnackbarProvider>
+              <Navegacao />
+            </SnackbarProvider>
           </AuthProvider>
         </QueryClientProvider>
       </ThemeProvider>
@@ -60,6 +63,7 @@ function Navegacao() {
         <Stack.Protected guard={!logado}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
           <Stack.Screen name="esqueci-senha" options={{ title: "Esqueci minha senha" }} />
+          <Stack.Screen name="registrar" options={{ title: "Criar conta" }} />
         </Stack.Protected>
 
         <Stack.Protected guard={logado && trocarSenha}>

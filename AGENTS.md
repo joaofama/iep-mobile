@@ -1,8 +1,8 @@
 # AGENTS.md — IEP Mobile
 
 App Android (iOS possível) em React Native + Expo (SDK 58) + Expo Router + TypeScript strict.
-Consome a API do IEP (`../Back-End`, JWT Bearer). Esta é a **fundação + acesso** (login, senha,
-sessão, perfil, permissões); os módulos de negócio entram em `src/features/<modulo>/` no mesmo padrão.
+Consome a API do IEP (`../Back-End`, JWT Bearer). É a versão mobile do site, com as mesmas funcionalidades
+(acervo, tópicos, PDF, perfil, Segurança). Módulos novos entram em `src/features/<modulo>/` no mesmo padrão.
 
 ## Expo muda a cada SDK — não confie na memória
 
@@ -46,6 +46,13 @@ npm run doctor              # expo-doctor
 | Meu perfil | `GET /api/usuarios/perfil` |
 | Alterar nome/e-mail | `PUT /api/usuarios` `{ nome, email }` |
 | Alterar senha | `PUT /api/usuarios/senha` `{ senhaAtual, novaSenha }` |
+| Foto do perfil | `POST /api/usuarios/perfil/foto` (multipart, campo `Foto`) |
+| Criar conta | `POST /api/auth/registrar` `{ nome, email, senha }` |
+| Acervo | `GET /api/recursos` e `GET /api/topicos` (todas as páginas, filtrado no aparelho) |
+| Registros | `POST/PUT/DELETE /api/recursos[/{uuid}]` (Editor: só os seus) |
+| Tópicos | `POST/PUT/DELETE /api/topicos[/{uuid}]?moverPara=` (Administrador) |
+| PDF | `GET /api/recursos/{uuid}/pdf` e `GET /api/recursos/exportar/pdf?tipos&topico&ordem&capa&quebraPagina` |
+| Usuários | `GET /api/usuarios/gestao`, `POST /api/usuarios`, `PUT/DELETE /api/usuarios/{uuid}` (Administrador) |
 
 Erros: `{ status, message, errors: [{ field, message }], traceId }`. Em 400/422 a mensagem útil está em
 `errors[0]` (o `message` é genérico) — tratado em `core/utils/errors.ts`.

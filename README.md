@@ -3,18 +3,29 @@
 App do **IEP — Ilustrações, Experiências & Pensamentos** para Android (iOS possível), em
 React Native + **Expo SDK 58** + Expo Router + TypeScript. Usa a mesma API do site (`../Back-End`).
 
-Esta versão entrega a **fundação do app e o acesso**: login por e-mail e senha, "esqueci minha senha",
-troca obrigatória de senha provisória, sessão no armazenamento seguro, saída automática quando o token
-expira, **Meu perfil** (dados, senha, sair) e permissões por perfil. A área logada tem as abas
-**Início** e **Mais** prontas para receber os módulos (acervo, tópicos, exportar…).
+Versão mobile do site, com **todas as funcionalidades** adaptadas ao celular:
+
+| Onde | O que faz |
+|---|---|
+| **Início** | pensamento para refletir (sorteado) + pesquisa no acervo: palavras (sem acento/maiúscula), tipos, "procurar em" e tópico; resultados por tipo com destaque |
+| **Ilustrações / Experiências / Pensamentos** | lista do tipo com filtro, tópico (com contagens), ordenação, "carregar mais"; botão **+** para incluir; dica dos 4 fatores |
+| **Leitura** | registro inteiro, anterior/próximo, copiar, enviar texto, **PDF** do registro, editar/excluir (com **Desfazer**) |
+| **Formulário** | tipo, tópico (Administrador cria tópico novo), título, fonte, conteúdo; aviso ao sair sem salvar |
+| **Mais › Tópicos** | contagem por tipo, filtro e ordenação; Administrador cria, renomeia e exclui (movendo os registros) |
+| **Mais › Exportar para PDF** | tipos, tópico, organização, capa e quebra de página; o PDF vem da API e abre o compartilhar |
+| **Mais › Meu perfil** | foto, dados, senha e sair |
+| **Mais › Segurança** (Administrador) | usuários: totais, busca, filtros e cadastro (perfil, ativo, senha), com as proteções do site |
+| **Acesso** | login, criar conta, esqueci minha senha, troca de senha provisória, sessão segura e saída no 401 |
+
+O acervo é carregado uma vez e filtrado no aparelho (como no site); gravações atualizam o cache na hora.
 
 ## Perfis
 
 | Perfil | No app |
 |---|---|
-| Visitante | consulta |
-| Editor | consulta e inclui registros (altera/exclui só os seus) |
-| Administrador | tudo, inclusive **Mais › Segurança** (rota protegida por perfil) |
+| Visitante | consulta, pesquisa, copia, compartilha e exporta PDF |
+| Editor | + inclui registros; altera/exclui só os que cadastrou; tópicos só consulta |
+| Administrador | tudo: qualquer registro, tópicos e **Mais › Segurança** (rota protegida por perfil) |
 
 A interface só reflete a permissão; quem autoriza de fato é a API (403).
 
@@ -94,9 +105,11 @@ Incremente `expo.version` e `expo.android.versionCode` no `app.json` e rode `npm
 ## Estrutura
 
 ```
-src/app/        rotas (Expo Router): login, esqueci-senha, trocar-senha, (app)/(tabs), (app)/perfil, (app)/seguranca
-src/core/       cliente HTTP, sessão (SecureStore), configuração, React Query, tema, utilitários
-src/features/   auth (AuthProvider, authService) e perfil (perfilService, hooks, permissões, FormSenha)
+src/app/        rotas (Expo Router): login, registrar, esqueci-senha, trocar-senha, (app)/(tabs)/[início, 3 tipos, mais],
+                (app)/recurso/[uuid] e editar, (app)/topicos, (app)/exportar, (app)/perfil, (app)/seguranca, (app)/usuario/[uuid]
+src/core/       cliente HTTP, sessão (SecureStore), configuração, React Query, tema, utilitários (texto, datas, máscaras)
+src/features/   auth, perfil (permissões, senha, foto), acervo (busca, listas, leitura, formulário, PDF),
+                topicos e usuarios (Segurança)
 src/models/     contratos da API
 src/shared/     componentes (Txt, Button, TextField, Card, Screen, States, InfiniteList…), hooks, feedback
 plugins/        config plugins (assinatura de release, http opcional)

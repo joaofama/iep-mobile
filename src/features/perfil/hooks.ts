@@ -25,7 +25,7 @@ export function usePerfil() {
 export function usePermissoes() {
   const { sessao } = useAuth();
   const { data } = usePerfil();
-  return permissoesDe(data?.perfil ?? sessao?.perfil ?? PERFIL.Visitante);
+  return permissoesDe(data?.perfil ?? sessao?.perfil ?? PERFIL.Visitante, sessao?.uuid);
 }
 
 export function useAtualizarPerfil() {
@@ -37,6 +37,14 @@ export function useAtualizarPerfil() {
       await atualizarSessao({ nome: body.nome.trim(), email: body.email.trim().toLowerCase() });
       await qc.invalidateQueries({ queryKey: qk.perfil });
     },
+  });
+}
+
+export function useAtualizarFoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: perfilService.atualizarFoto,
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.perfil }),
   });
 }
 

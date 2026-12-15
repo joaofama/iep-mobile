@@ -1,11 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import type { ComponentProps } from "react";
+import type { ColorValue } from "react-native";
 
 import { useTheme } from "@/core/theme/ThemeProvider";
 
-/** Poucas abas; o restante fica em "Mais". Novos módulos entram aqui no mesmo padrão. */
+type Nome = ComponentProps<typeof Ionicons>["name"];
+
+/** Abas: as mesmas do celular no site (Início, os três tipos e "Mais"). */
 export default function TabsLayout() {
   const { cores } = useTheme();
+  const icone = (cheio: Nome, contorno: Nome) =>
+    function TabIcon({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
+      return <Ionicons name={focused ? cheio : contorno} color={typeof color === "string" ? color : undefined} size={size} />;
+    };
   return (
     <Tabs
       screenOptions={{
@@ -15,23 +23,15 @@ export default function TabsLayout() {
         tabBarActiveTintColor: cores.primary,
         tabBarInactiveTintColor: cores.text3,
         tabBarStyle: { backgroundColor: cores.surface1, borderTopColor: cores.border },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
         sceneStyle: { backgroundColor: cores.bg },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Início",
-          tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? "home" : "home-outline"} color={typeof color === "string" ? color : undefined} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="mais"
-        options={{
-          title: "Mais",
-          tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? "menu" : "menu-outline"} color={typeof color === "string" ? color : undefined} size={size} />,
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Início", headerTitle: "IEP", tabBarIcon: icone("home", "home-outline") }} />
+      <Tabs.Screen name="ilustracoes" options={{ title: "Ilustrações", tabBarActiveTintColor: cores.ilustracao, tabBarIcon: icone("bulb", "bulb-outline") }} />
+      <Tabs.Screen name="experiencias" options={{ title: "Experiências", tabBarActiveTintColor: cores.experiencia, tabBarIcon: icone("star", "star-outline") }} />
+      <Tabs.Screen name="pensamentos" options={{ title: "Pensamentos", tabBarActiveTintColor: cores.pensamento, tabBarIcon: icone("chatbox-ellipses", "chatbox-ellipses-outline") }} />
+      <Tabs.Screen name="mais" options={{ title: "Mais", tabBarIcon: icone("menu", "menu-outline") }} />
     </Tabs>
   );
 }

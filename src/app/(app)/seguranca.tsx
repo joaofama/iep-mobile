@@ -1,13 +1,6 @@
-import { EmptyState, Screen } from "@/shared/components";
+import { ListaUsuarios } from "@/features/usuarios/ListaUsuarios";
 
-/**
- * Segurança › Usuários (somente Administrador). A rota já é protegida por perfil em
- * (app)/_layout.tsx; a API também recusa (403) os demais perfis.
- */
+/** Segurança › Usuários (somente Administrador: rota protegida em (app)/_layout e 403 na API). */
 export default function SegurancaScreen() {
-  return (
-    <Screen>
-      <EmptyState icone="shield-checkmark-outline" titulo="Segurança" texto="A gestão de usuários chega aqui em um próximo módulo." />
-    </Screen>
-  );
+  return <ListaUsuarios />;
 }

@@ -4,6 +4,7 @@
  */
 export const qk = {
   perfil: ["perfil"] as const,
-  recursos: ["recursos"] as const,
-  topicos: ["topicos"] as const,
+  /** recursos + tópicos (carregados juntos, filtrados no aparelho) */
+  acervo: ["acervo"] as const,
+  usuarios: ["usuarios"] as const,
 };

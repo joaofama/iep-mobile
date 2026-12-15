@@ -1,5 +1,5 @@
 import { forwardRef, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputInstance, type TextInputProps, type TextStyle } from "react-native";
 
 import { useTheme } from "@/core/theme/ThemeProvider";
 import { ALVO_TOQUE, espaco, fonte, raio } from "@/core/theme/tokens";
@@ -45,10 +45,12 @@ interface TextFieldProps extends Omit<TextInputProps, "style"> {
   senha?: boolean;
   /** transforma o texto digitado (ex.: máscara de telefone) */
   mascara?: (v: string) => string;
+  /** estilo extra do campo (ex.: altura mínima de um texto longo) */
+  inputStyle?: StyleProp<TextStyle>;
 }
 
 export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField(
-  { label, obrigatorio, erro, dica, icone, prefixo, senha, mascara, onChangeText, editable = true, ...props },
+  { label, obrigatorio, erro, dica, icone, prefixo, senha, mascara, inputStyle, onChangeText, editable = true, ...props },
   ref,
 ) {
   const { cores } = useTheme();
@@ -58,7 +60,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
 
   return (
     <FieldShell label={label} obrigatorio={obrigatorio} erro={erro} dica={dica}>
-      <View style={[estilos.caixa, { borderColor: borda, backgroundColor: editable ? cores.surface1 : cores.surface2 }]}>
+      <View style={[estilos.caixa, props.multiline && estilos.caixaMultilinha, { borderColor: borda, backgroundColor: editable ? cores.surface1 : cores.surface2 }]}>
         {icone && <Icon name={icone} size={18} color={cores.text3} />}
         {prefixo && <Txt suave>{prefixo}</Txt>}
         <TextInput
@@ -72,7 +74,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
           onFocus={(e) => { setFoco(true); props.onFocus?.(e); }}
           onBlur={(e) => { setFoco(false); props.onBlur?.(e); }}
           onChangeText={(v) => onChangeText?.(mascara ? mascara(v) : v)}
-          style={[estilos.input, { color: cores.text1 }]}
+          style={[estilos.input, { color: cores.text1 }, inputStyle]}
         />
         {senha && (
           <Pressable
@@ -100,5 +102,6 @@ const estilos = StyleSheet.create({
     alignItems: "center",
     gap: espaco.sm,
   },
+  caixaMultilinha: { alignItems: "flex-start", paddingVertical: espaco.xs },
   input: { flex: 1, fontSize: fonte.base, paddingVertical: espaco.sm },
 });

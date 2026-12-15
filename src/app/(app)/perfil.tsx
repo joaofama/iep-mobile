@@ -7,10 +7,12 @@ import { z } from "zod";
 import { espaco } from "@/core/theme/tokens";
 import { ApiError } from "@/core/utils/errors";
 import { emailValido } from "@/core/utils/masks";
+import { fmtCelular, fmtData } from "@/core/utils/texto";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { FormSenha } from "@/features/perfil/FormSenha";
+import { FotoPerfil } from "@/features/perfil/FotoPerfil";
 import { useAtualizarPerfil, usePerfil } from "@/features/perfil/hooks";
-import { Avatar, Badge, Button, Card, ErrorState, Loading, Screen, Section, TextField, Txt } from "@/shared/components";
+import { Badge, Button, Card, ErrorState, Loading, Screen, Section, TextField, Txt } from "@/shared/components";
 import { confirmar, notify, notifyErro } from "@/shared/feedback";
 
 const esquema = z.object({
@@ -56,11 +58,19 @@ export default function PerfilScreen() {
   return (
     <Screen onRefresh={() => void perfil.refetch()} atualizando={perfil.isRefetching}>
       <Card style={estilos.topo}>
-        <Avatar nome={u.nome} fotoUrl={u.fotoPerfilUrl} tamanho={64} />
-        <View style={estilos.flex}>
-          <Txt variante="subtitulo">{u.nome}</Txt>
+        <FotoPerfil nome={u.nome} fotoUrl={u.fotoPerfilUrl} />
+        <View style={estilos.id}>
+          <Txt variante="subtitulo" centro>{u.nome}</Txt>
+          <Txt suave centro>{u.email}</Txt>
           <Badge texto={u.perfil} tom="info" />
         </View>
+        {(!!u.congregacao || !!u.celular || !!u.dataCriacao) && (
+          <View style={estilos.info}>
+            {!!u.congregacao && <Linha rotulo="Congregação" valor={u.congregacao} />}
+            {!!u.celular && <Linha rotulo="Celular" valor={fmtCelular(u.celular)} />}
+            {!!u.dataCriacao && <Linha rotulo="Cadastro" valor={fmtData(u.dataCriacao)} />}
+          </View>
+        )}
       </Card>
 
       <Section titulo="Dados pessoais">
@@ -93,7 +103,18 @@ export default function PerfilScreen() {
   );
 }
 
+function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <View style={estilos.linha}>
+      <Txt suave>{rotulo}</Txt>
+      <Txt variante="rotulo">{valor}</Txt>
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
-  topo: { flexDirection: "row", alignItems: "center", gap: espaco.md },
-  flex: { flex: 1, gap: espaco.xs },
+  topo: { alignItems: "center", gap: espaco.md },
+  id: { alignItems: "center", gap: espaco.xs },
+  info: { alignSelf: "stretch", gap: espaco.xs },
+  linha: { flexDirection: "row", justifyContent: "space-between", gap: espaco.md },
 });
